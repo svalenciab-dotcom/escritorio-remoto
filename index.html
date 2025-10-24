@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Portal de Conexión Remota – ASIGTISI</title>
+  <link rel="icon" href="./icon.svg" />
+  <!-- React + ReactDOM + Babel from CDN for easy static usage -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body{font-family:Inter,Arial,Helvetica, sans-serif;background:#ffffff;color:#0f172a;margin:0;padding:20px}
+    .container{max-width:900px;margin:0 auto}
+    input,select,button,code{font-family:inherit}
+    kbd{background:#fff;border:1px solid #e2e8f0;padding:2px 6px;border-radius:6px}
+  </style>
+</head>
+<body>
+  <div id="root" class="container"></div>
+
+  <!-- Icon -->
+  <svg id="icon-template" style="display:none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <rect x="3" y="7" width="18" height="14" rx="2" ry="2" fill="#f8fafc"/>
+    <path d="M7 11a5 5 0 0 1 10 0v2" stroke="#334155" stroke-width="1.5" fill="none"/>
+    <rect x="9" y="13" width="6" height="5" rx="1" stroke="#334155" stroke-width="1.2" fill="none"/>
+  </svg>
+
+  <!-- React component as JSX, transpiled in-browser -->
+  <script type="text/babel">
+    const {useState,useEffect} = React;
+    function App(){
+      const [globalUser,setGlobalUser]=useState('')
+      const [globalPass,setGlobalPass]=useState('')
+      const [brand,setBrand]=useState('HP')
+      const [plate,setPlate]=useState('')
+      const [email,setEmail]=useState('')
+      const [rdpUser,setRdpUser]=useState('')
+      const [devicePass,setDevicePass]=useState('')
+      const [checked,setChecked]=useState({gp:false,plate:false,user:false,pass:false})
+
+      useEffect(()=>{ const mapping={HP:'hp334210',Dell:'dell334201',Lenovo:'len334201'}; setPlate(mapping[brand]||'') },[brand])
+      useEffect(()=>{ if(!email.includes('@')){setRdpUser(''); return} const local=email.split('@')[0]; setRdpUser(local+'@asigtisi.utp.edu.co') },[email])
+
+      return (
+        <div style={{padding:20}}>
+          <header style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+            <div style={{display:'flex',alignItems:'center',gap:12}}>
+              <svg width="44" height="44" viewBox="0 0 24 24" dangerouslySetInnerHTML={{__html:document.getElementById('icon-template').innerHTML}} />
+              <div>
+                <h1 style={{margin:0,fontSize:20}}>Portal de Conexión Remota – ASIGTISI</h1>
+                <div style={{fontSize:12,color:'#64748b'}}>Guía interactiva para RDP</div>
+              </div>
+            </div>
+          </header>
+
+          <section style={{marginTop:18,border:'1px solid #e6eef6',padding:14,borderRadius:12}}>
+            <h2>1) Conectarse a GlobalProtect 🌐</h2>
+            <p>Abre GlobalProtect e ingresa usuario y contraseña del sistema de información.</p>
+            <input placeholder='Usuario GlobalProtect' value={globalUser} onChange={e=>setGlobalUser(e.target.value)} style={{padding:8,marginRight:8}} />
+            <input placeholder='Contraseña' type='password' value={globalPass} onChange={e=>setGlobalPass(e.target.value)} style={{padding:8}} />
+            <div style={{marginTop:8}}>
+              <button onClick={()=>setChecked(c=>({...c,gp:!c.gp}))} style={{padding:'6px 10px',borderRadius:8}}>Marcar conectado</button>
+            </div>
+          </section>
+
+          <section style={{marginTop:12,border:'1px solid #e6eef6',padding:14,borderRadius:12}}>
+            <h2>2) Abrir Escritorio Remoto 💻</h2>
+            <p>Windows: mstsc.exe — macOS: Microsoft Remote Desktop</p>
+            <div style={{background:'#f8fafc',padding:10,borderRadius:8}}>Atajo Windows: <kbd>Win</kbd> + <kbd>R</kbd> → escribe <code>mstsc</code>.</div>
+          </section>
+
+          <section style={{marginTop:12,border:'1px solid #e6eef6',padding:14,borderRadius:12}}>
+            <h2>3) Marca y placa del equipo 🖥️</h2>
+            <select value={brand} onChange={e=>setBrand(e.target.value)} style={{padding:8}}>
+              <option>HP</option><option>Dell</option><option>Lenovo</option>
+            </select>
+            <input value={plate} readOnly style={{padding:8,marginLeft:8}} />
+            <div style={{marginTop:8}}>
+              <button onClick={()=>setChecked(c=>({...c,plate:!c.plate}))} style={{padding:'6px 10px',borderRadius:8}}>Marcar placa correcta</button>
+            </div>
+          </section>
+
+          <section style={{marginTop:12,border:'1px solid #e6eef6',padding:14,borderRadius:12}}>
+            <h2>4) Nombre de usuario 🧑‍💻</h2>
+            <input placeholder='tu.nombre@utp.edu.co' value={email} onChange={e=>setEmail(e.target.value)} style={{padding:8,width:'60%'}} />
+            <div style={{marginTop:8}}>Usuario RDP generado: <strong>{rdpUser}</strong></div>
+            <div style={{marginTop:8}}>
+              <button onClick={()=>setChecked(c=>({...c,user:!c.user}))} style={{padding:'6px 10px',borderRadius:8}}>Marcar usuario</button>
+            </div>
+          </section>
+
+          <section style={{marginTop:12,border:'1px solid #e6eef6',padding:14,borderRadius:12}}>
+            <h2>5) Contraseña 🔑</h2>
+            <input placeholder='Contraseña del equipo' type='password' value={devicePass} onChange={e=>setDevicePass(e.target.value)} style={{padding:8}} />
+            <div style={{marginTop:8}}>
+              <button onClick={()=>setChecked(c=>({...c,pass:!c.pass}))} style={{padding:'6px 10px',borderRadius:8}}>Marcar contraseña</button>
+            </div>
+          </section>
+
+          <aside style={{marginTop:14,border:'1px solid #e6eef6',padding:14,borderRadius:12,background:'#f8fafc'}}>
+            <h3>Checklist</h3>
+            <ul>
+              <li><input type='checkbox' checked={checked.gp} readOnly /> GlobalProtect conectado</li>
+              <li><input type='checkbox' checked={checked.plate} readOnly /> Placa correcta</li>
+              <li><input type='checkbox' checked={checked.user} readOnly /> Usuario con dominio</li>
+              <li><input type='checkbox' checked={checked.pass} readOnly /> Contraseña verificada</li>
+            </ul>
+            <div style={{marginTop:8}}>
+              <button onClick={()=>alert('Intentando conectar...')} style={{padding:'8px 12px',borderRadius:8}}>Conectar</button>
+            </div>
+          </aside>
+        </div>
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App))
+  </script>
+</body>
+</html>
